@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>TITANIC EARNING PLATFORM OFFICIAL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 12px;
+            font-size: 14px;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        .admin-header {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 16px;
+            border-radius: 24px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border: 1px solid #334155;
+        }
+        .admin-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        .btn {
+            background: #3b82f6;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-danger { background: #ef4444; }
+        .btn-success { background: #10b981; }
+        .btn-warning { background: #f59e0b; }
+        .btn-secondary { background: #64748b; }
+        .btn-outline { background: transparent; border: 1px solid #475569; color: #e2e8f0; }
+        .card {
+            background: #1e293b;
+            border-radius: 24px;
+            padding: 18px;
+            margin-bottom: 20px;
+            border: 1px solid #334155;
+        }
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #334155;
+        }
+        .input, select, textarea {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 12px;
+            color: white;
+            width: 100%;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 640px) {
+            .grid-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .user-card, .request-item, .plan-item, .tool-item, .promo-item {
+            background: #0f172a;
+            border-radius: 20px;
+            padding: 14px;
+            margin-bottom: 12px;
+            border: 1px solid #2d3a4e;
+        }
+        .detail-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+        .detail-label {
+            color: #94a3b8;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .detail-value {
+            font-weight: 500;
+            word-break: break-word;
+        }
+        .text-green { color: #10b981; font-weight: 600; }
+        .text-red { color: #ef4444; }
+        .text-yellow { color: #fbbf24; }
+        .mt-2 { margin-top: 10px; }
+        .mb-1 { margin-bottom: 6px; }
+        .separator {
+            height: 1px;
+            background: #334155;
+            margin: 12px 0;
+        }
+        .search-box {
+            background: #0f172a;
+            border-radius: 40px;
+            padding: 8px 16px;
+            border: 1px solid #334155;
+            margin-bottom: 16px;
+        }
+        .search-box input {
+            background: transparent;
+            border: none;
+            padding: 8px 0;
+            margin: 0;
+            width: 100%;
+        }
+        button {
+            background: #3b82f6;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        button.danger { background: #ef4444; }
+        button.success { background: #10b981; }
+        button.warning { background: #f59e0b; }
+        button.small { padding: 6px 12px; font-size: 12px; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 14px;
+            text-align: center;
+            border-left: 3px solid #ef4444;
+        }
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: #1e293b;
+            border-left: 4px solid #10b981;
+            padding: 12px;
+            border-radius: 16px;
+            z-index: 1000;
+            text-align: center;
+            animation: fadeUp 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .login-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .login-box {
+            background: #1e293b;
+            padding: 28px;
+            border-radius: 32px;
+            width: 90%;
+            max-width: 320px;
+            text-align: center;
+        }
+        .hidden { display: none; }
+        .badge {
+            background: #f59e0b20;
+            color: #fbbf24;
+            border-radius: 30px;
+            padding: 2px 8px;
+            font-size: 11px;
+        }
+        .disabled-btn {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .reject-reason-box {
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 12px;
+            border-left: 3px solid #ef4444;
+        }
+        .screenshot-link {
+            color: #3b82f6;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-overlay">
+    <div class="login-box">
+        <h2 style="margin-bottom: 20px;">TITANIC EARNING</h2>
+        <input type="password" id="adminPass" class="input" placeholder="Enter Password">
+        <button onclick="checkAuth()" style="width:100%">Login</button>
+    </div>
+</div>
+
+<div id="mainApp" class="container hidden">
+    <div class="admin-header">
+        <h2>TITANIC EARNING PLATFORM OFFICIAL</h2>
+        <div style="display: flex; gap: 8px;">
+            <button class="btn-outline" onclick="refreshAll()">Refresh</button>
+            <button class="btn-danger" onclick="logout()">Exit</button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-number" id="statUsers">0</div><div>Total Users</div></div>
+        <div class="stat-card"><div class="stat-number" id="statPendingWd">0</div><div>Pending WD</div></div>
+        <div class="stat-card"><div class="stat-number" id="statPendingAmt">RS 0</div><div>Pending Amount</div></div>
+        <div class="stat-card"><div class="stat-number" id="statComplaints">0</div><div>Complaints</div></div>
+    </div>
+
+    <!-- Global Settings -->
+    <div class="card">
+        <div class="card-title">Global Controls</div>
+        <select id="stopEarnings" class="input">
+            <option value="false">Earnings ON</option>
+            <option value="true">Earnings STOPPED</option>
+        </select>
+        <input id="stopReason" class="input" placeholder="Stop reason">
+        <textarea id="globalNotif" class="input" rows="2" placeholder="Global notification text"></textarea>
+        <div class="flex-between">
+            <input id="bankName" class="input" placeholder="Bank Name" style="width:48%">
+            <input id="bankIban" class="input" placeholder="IBAN" style="width:48%">
+        </div>
+        <div class="flex-between">
+            <input id="inviteLimit" type="number" class="input" placeholder="Invite limit" style="width:48%">
+            <input id="whatsappLink" class="input" placeholder="WhatsApp link" style="width:48%">
+        </div>
+        <button onclick="saveSettings()">Save Settings</button>
+    </div>
+
+    <!-- OTP Requests -->
+    <div class="card">
+        <div class="card-title">OTP Verification Requests</div>
+        <div id="otpList">Loading...</div>
+    </div>
+
+    <!-- Pending Withdrawals with Reject Reason -->
+    <div class="card">
+        <div class="card-title">Pending Withdrawals</div>
+        <div id="withdrawalsList">Loading...</div>
+    </div>
+
+    <!-- Custom Tools -->
+    <div class="card">
+        <div class="card-title">Custom Tools</div>
+        <input id="toolName" class="input" placeholder="Tool Name">
+        <input id="toolLink" class="input" placeholder="URL">
+        <button onclick="addTool()">Add Tool</button>
+        <div id="toolsList" class="mt-2"></div>
+    </div>
+
+    <!-- Plans Management -->
+    <div class="card">
+        <div class="card-title">Manage Plans</div>
+        <div id="plansList">Loading...</div>
+        <div class="separator"></div>
+        <div class="card-title" style="margin-top:8px;">Create New Plan</div>
+        <input id="newPlanName" class="input" placeholder="Plan Name">
+        <input id="newPlanPrice" type="number" class="input" placeholder="Price (RS)">
+        <input id="newPlanVids" type="number" class="input" placeholder="Daily Videos">
+        <input id="newPlanReward" type="number" class="input" placeholder="Reward per Ad (RS)">
+        <button class="success" onclick="createPlan()">Create Plan</button>
+    </div>
+
+    <!-- Promo Codes -->
+    <div class="card">
+        <div class="card-title">Promo Codes</div>
+        <div class="flex-between">
+            <input id="promoCode" class="input" placeholder="CODE" style="width:60%">
+            <input id="promoAmount" type="number" class="input" placeholder="RS" style="width:35%">
+        </div>
+        <button class="warning" onclick="addPromo()">Create Promo</button>
+        <div id="promosList" class="mt-2"></div>
+    </div>
+
+    <!-- Enhanced Pending Approvals & Renewals & Complaints -->
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">Pending Plan Approvals</div>
+            <div id="pendingPlansList">Loading...</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Pending Renewals</div>
+            <div id="pendingRenewalsList">Loading...</div>
+        </div>
+        <div class="card">
+            <div class="card-title">User Complaints</div>
+            <div id="complaintsList">Loading...</div>
+        </div>
+    </div>
+
+    <!-- All Users -->
+    <div class="card">
+        <div class="card-title">All Users dashboard</div>
+        <div class="search-box"><input type="text" id="searchUser" placeholder="Search by name, email, phone..."></div>
+        <div id="usersList">Loading users...</div>
+    </div>
+</div>
+
+<script>
+    // Firebase Config
+    const firebaseConfig = {
+        apiKey: "AIzaSyAUrAjlAnF5o86YYZn911dNg0Hkbgp3Pnc",
+        authDomain: "titanic-earning.firebaseapp.com",
+        databaseURL: "https://titanic-earning-default-rtdb.firebaseio.com",
+        projectId: "titanic-earning",
+        storageBucket: "titanic-earning.firebasestorage.app",
+        messagingSenderId: "912644789036",
+        appId: "1:912644789036:web:d8fb6ce76367e1c8a7d289"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const ADMIN_PASS = "Ta.732419";
+    let allUsers = [];
+    let plansCache = {};
+
+    function showToast(msg, isErr = false) {
+        let t = document.createElement('div');
+        t.className = 'toast';
+        t.style.borderLeftColor = isErr ? '#ef4444' : '#10b981';
+        t.innerText = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 3000);
+    }
+
+    function escapeHtml(str) {
+        if (str === undefined || str === null) return '';
+        return String(str).replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function checkAuth() {
+        let pass = document.getElementById('adminPass').value;
+        if (pass === ADMIN_PASS) {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            loadAll();
+        } else {
+            showToast("Wrong password", true);
+        }
+    }
+    function logout() {
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('mainApp').classList.add('hidden');
+    }
+    function refreshAll() { loadAll(); showToast("Refreshed"); }
+
+    async function loadAll() {
+        await loadPlansForCache();
+        loadSettings();
+        loadOTP();
+        loadWithdrawals();
+        loadTools();
+        loadPlansFull();
+        loadPromos();
+        loadPendingPlans();
+        loadPendingRenewals();
+        loadComplaints();
+        loadUsers();
+    }
+
+    function loadPlansForCache() {
+        return db.ref('plans').once('value', snap => {
+            plansCache = {};
+            snap.forEach(c => { plansCache[c.key] = c.val(); });
+        });
+    }
+
+    function loadSettings() {
+        db.ref('settings').on('value', s => {
+            let val = s.val() || {};
+            document.getElementById('stopEarnings').value = val.stop_earnings ? "true" : "false";
+            document.getElementById('stopReason').value = val.stop_reason || '';
+            document.getElementById('globalNotif').value = val.notification_text || '';
+            document.getElementById('bankName').value = val.admin_name || '';
+            document.getElementById('bankIban').value = val.admin_iban || '';
+            document.getElementById('inviteLimit').value = val.invite_limit || 5;
+            document.getElementById('whatsappLink').value = val.group_link || '';
+        });
+    }
+    function saveSettings() {
+        let settings = {
+            stop_earnings: document.getElementById('stopEarnings').value === 'true',
+            stop_reason: document.getElementById('stopReason').value,
+            notification_text: document.getElementById('globalNotif').value,
+            admin_name: document.getElementById('bankName').value,
+            admin_iban: document.getElementById('bankIban').value,
+            invite_limit: parseInt(document.getElementById('inviteLimit').value) || 5,
+            group_link: document.getElementById('whatsappLink').value
+        };
+        db.ref('settings').update(settings).then(() => showToast("Settings saved"));
+    }
+
+    // OTP
+    function loadOTP() {
+        db.ref('otp_requests').orderByChild('status').equalTo('pending').on('value', snap => {
+            let html = '';
+            if (!snap.exists()) html = '<div class="badge">No pending OTP</div>';
+            else snap.forEach(c => {
+                let req = c.val();
+                let key = c.key;
+                html += `<div class="request-item">
+                            <div><strong>${escapeHtml(req.name)}</strong> | ${escapeHtml(req.email)}</div>
+                            <div class="flex-between mt-2">
+                                <input type="text" id="otp-${key}" class="input" placeholder="6-digit code" style="margin:0; width:60%">
+                                <button class="success small" onclick="sendOTP('${key}','${req.uid}')">Send</button>
+                            </div>
+                        </div>`;
+            });
+            document.getElementById('otpList').innerHTML = html;
+        });
+    }
+    window.sendOTP = (reqId, uid) => {
+        let code = document.getElementById(`otp-${reqId}`).value.trim();
+        if (!code) return showToast("Enter code", true);
+        db.ref(`users/${uid}`).update({ withdrawal_email_code: code }).then(() => {
+            db.ref(`otp_requests/${reqId}`).update({ status: 'sent', code: code });
+            showToast("Code sent");
+        });
+    };
+
+    // Withdrawals with reject reason
+    function loadWithdrawals() {
+        db.ref('withdrawals').orderByChild('status').equalTo('Pending').on('value', snap => {
+            let html = '', totalAmt = 0;
+            if (!snap.exists()) html = '<div>No pending withdrawals</div>';
+            else snap.forEach(c => {
+                let w = c.val();
+                totalAmt += w.amount;
+                html += `<div class="request-item" id="wdItem-${c.key}">
+                            <div class="flex-between"><strong>${escapeHtml(w.name)}</strong><span class="text-green">RS ${w.amount}</span></div>
+                            <div>${w.method}: ${w.acc}</div>
+                            <div class="mt-2 mb-1"><span class="detail-label">Rejection Reason (if rejecting)</span></div>
+                            <textarea id="wdRejectReason-${c.key}" class="input" rows="2" placeholder="Enter reason for withdrawal rejection..." style="margin-bottom:8px"></textarea>
+                            <div class="flex-between mt-2">
+                                <button class="success small" onclick="approveWd('${c.key}','${w.uid}',${w.amount})">Approve</button>
+                                <button class="danger small" onclick="rejectWdWithReason('${c.key}','${w.uid}',${w.amount})">Reject & Refund</button>
+                            </div>
+                        </div>`;
+            });
+            document.getElementById('withdrawalsList').innerHTML = html;
+            document.getElementById('statPendingWd').innerText = snap.numChildren();
+            document.getElementById('statPendingAmt').innerHTML = `RS ${totalAmt.toLocaleString()}`;
+        });
+    }
+    
+    window.approveWd = (id, uid, amt) => { 
+        if(confirm(`Approve RS ${amt}?`)) 
+            db.ref(`withdrawals/${id}`).update({ status: 'Approved' }).then(()=>showToast("Approved")); 
+    };
+    
+    // Reject withdrawal with reason
+    window.rejectWdWithReason = (id, uid, amt) => {
+        let reasonTextarea = document.getElementById(`wdRejectReason-${id}`);
+        if (!reasonTextarea) {
+            showToast("Error finding reason field", true);
+            return;
+        }
+        let reason = reasonTextarea.value.trim();
+        if (!reason) {
+            showToast("Please write a rejection reason before rejecting", true);
+            return;
+        }
+        if(confirm(`Reject & refund RS ${amt}? Reason: ${reason}`)) {
+            db.ref(`users/${uid}`).transaction(u=>{ if(u) u.balance = (u.balance||0)+amt; return u; }).then(()=> {
+                db.ref(`withdrawals/${id}`).update({ 
+                    status: 'Rejected', 
+                    reject_reason: reason,
+                    rejected_at: Date.now()
+                }).then(() => {
+                    showToast("Withdrawal rejected, amount refunded");
+                    db.ref(`users/${uid}`).update({ 
+                        custom_message: `Your withdrawal request of RS ${amt} was rejected. Reason: ${reason}. Please contact support.` 
+                    });
+                });
+            }).catch(e => showToast("Error: "+e, true));
+        }
+    };
+
+    // Tools
+    function loadTools() {
+        db.ref('custom_tools').on('value', snap => {
+            let html = '';
+            snap.forEach(c => {
+                let t = c.val();
+                html += `<div class="tool-item flex-between">
+                            <span>${escapeHtml(t.name)}</span>
+                            <button class="danger small" onclick="deleteTool('${c.key}')">Delete</button>
+                        </div>`;
+            });
+            document.getElementById('toolsList').innerHTML = html || '<div>No tools</div>';
+        });
+    }
+    function addTool() {
+        let name = document.getElementById('toolName').value.trim();
+        let link = document.getElementById('toolLink').value.trim();
+        if (!name || !link) return showToast("Fill all", true);
+        db.ref('custom_tools').push({ name: name, link: link, icon: '' });
+        showToast("Tool added");
+        document.getElementById('toolName').value = '';
+        document.getElementById('toolLink').value = '';
+    }
+    window.deleteTool = (key) => { if(confirm("Delete tool?")) db.ref(`custom_tools/${key}`).remove(); };
+
+    // Plans full
+    function loadPlansFull() {
+        db.ref('plans').on('value', snap => {
+            let html = '';
+            snap.forEach(c => {
+                let p = c.val();
+                html += `<div class="plan-item">
+                            <div class="flex-between">
+                                <strong>${escapeHtml(p.name)}</strong>
+                                <span class="${p.status==='active'?'text-green':'text-red'}">${p.status==='active'?'ACTIVE':'OFF'}</span>
+                            </div>
+                            <div class="detail-row">
+                                <div><span class="detail-label">Price</span><div class="detail-value">RS ${p.price}</div></div>
+                                <div><span class="detail-label">Daily Videos</span><div class="detail-value">${p.videos || 0}</div></div>
+                                <div><span class="detail-label">Reward/Ad</span><div class="detail-value">RS ${p.ad_reward || 0}</div></div>
+                                <div><span class="detail-label">Duration</span><div class="detail-value">${p.days || 90} days</div></div>
+                            </div>
+                            <div class="flex-between mt-2">
+                                <button class="warning small" onclick="togglePlan('${c.key}','${p.status}')">${p.status==='active'?'Turn OFF':'Turn ON'}</button>
+                                <button class="danger small" onclick="deletePlan('${c.key}')">Delete Plan</button>
+                            </div>
+                        </div>`;
+            });
+            document.getElementById('plansList').innerHTML = html || '<div>No plans</div>';
+        });
+    }
+    function createPlan() {
+        let name = document.getElementById('newPlanName').value.trim();
+        let price = parseInt(document.getElementById('newPlanPrice').value);
+        let videos = parseInt(document.getElementById('newPlanVids').value) || 10;
+        let reward = parseInt(document.getElementById('newPlanReward').value) || 5;
+        if (!name || isNaN(price)) return showToast("Name and price required", true);
+        db.ref(`plans/${Date.now()}`).set({ name, price, videos, ad_reward: reward, status: 'active', days: 90 }).then(() => showToast("Plan created"));
+    }
+    window.togglePlan = (id, status) => { db.ref(`plans/${id}`).update({ status: status === 'active' ? 'off' : 'active' }); };
+    window.deletePlan = (id) => { if(confirm("Delete plan permanently?")) db.ref(`plans/${id}`).remove(); };
+
+    // Promos
+    function loadPromos() {
+        db.ref('promos').on('value', snap => {
+            let html = '';
+            snap.forEach(c => {
+                html += `<div class="promo-item flex-between">
+                            <span><strong>${escapeHtml(c.key)}</strong> → RS ${c.val().amount}</span>
+                            <button class="danger small" onclick="deletePromo('${c.key}')">Delete</button>
+                        </div>`;
+            });
+            document.getElementById('promosList').innerHTML = html || '<div>No promos</div>';
+        });
+    }
+    function addPromo() {
+        let code = document.getElementById('promoCode').value.trim().toUpperCase();
+        let amt = parseInt(document.getElementById('promoAmount').value);
+        if (!code || isNaN(amt)) return showToast("Code and amount", true);
+        db.ref(`promos/${code}`).set({ amount: amt }).then(() => showToast("Promo added"));
+    }
+    window.deletePromo = (code) => { if(confirm("Delete promo?")) db.ref(`promos/${code}`).remove(); };
+
+    // Pending Plan Approvals - MODIFIED: Reject does NOT block user, just sets plan_status to 'rejected'
+    function loadPendingPlans() {
+        db.ref('users').orderByChild('plan_status').equalTo('pending').on('value', async snap => {
+            let html = '';
+            let usersList = [];
+            snap.forEach(c => { usersList.push({ id: c.key, ...c.val() }); });
+            
+            for (let u of usersList) {
+                let planId = u.plan_id;
+                let planDetails = (planId && plansCache[planId]) ? plansCache[planId] : { name: 'Unknown Plan', price: u.plan_price || 'N/A' };
+                let planName = planDetails.name || 'Unknown';
+                let planPrice = planDetails.price || u.plan_price || '?';
+                
+                let screenshotHtml = '';
+                if (u.payment_screenshot && u.payment_screenshot.trim() !== '') {
+                    screenshotHtml = `<div><span class="detail-label">Screenshot</span><div><a href="${escapeHtml(u.payment_screenshot)}" target="_blank" class="screenshot-link">View Proof</a></div></div>`;
+                }
+                
+                html += `
+                    <div class="request-item" id="pendingReq-${u.id}">
+                        <div class="flex-between">
+                            <strong>${escapeHtml(u.name)}</strong>
+                            <span class="badge">Pending Approval</span>
+                        </div>
+                        <div class="info-grid">
+                            <div><span class="detail-label">Email</span><div>${escapeHtml(u.email)}</div></div>
+                            <div><span class="detail-label">Phone</span><div>${u.phone || 'Not provided'}</div></div>
+                            <div><span class="detail-label">Plan</span><div><strong>${escapeHtml(planName)}</strong> (RS ${planPrice})</div></div>
+                            <div><span class="detail-label">Daily Videos</span><div>${planDetails.videos || '?'} ads</div></div>
+                            <div><span class="detail-label">Amount to Pay</span><div class="text-green">RS ${planPrice}</div></div>
+                            <div><span class="detail-label">Payment Number/ID</span><div>${escapeHtml(u.payment_num) || 'N/A'}</div></div>
+                        </div>
+                        <div class="detail-row">
+                            <div><span class="detail-label">Transaction ID</span><div>${escapeHtml(u.payment_trx) || 'N/A'}</div></div>
+                            <div><span class="detail-label">Submitted</span><div>${u.plan_request_time ? new Date(u.plan_request_time).toLocaleString() : 'Unknown'}</div></div>
+                            ${screenshotHtml}
+                        </div>
+                        <div class="separator" style="margin:8px 0"></div>
+                        <div class="mb-1"><span class="detail-label">Reject Reason (if rejecting)</span></div>
+                        <textarea id="rejectReason-${u.id}" class="input" rows="2" placeholder="Enter reason for rejection..." style="margin-bottom:8px"></textarea>
+                        <div class="flex-between">
+                            <button class="success small" onclick="approvePlanFull('${u.id}')">Approve Plan</button>
+                            <button class="danger small" onclick="rejectPlanFull('${u.id}')">Reject Plan</button>
+                        </div>
+                    </div>
+                `;
+            }
+            document.getElementById('pendingPlansList').innerHTML = html || '<div>No pending plan approvals</div>';
+        });
+    }
+    
+    window.approvePlanFull = (uid) => {
+        if(confirm("Approve this plan? User will get plan activated.")) {
+            db.ref(`users/${uid}`).once('value', snap => {
+                let u = snap.val();
+                let planId = u.plan_id;
+                let plan = plansCache[planId] || { days: 90, ad_reward: 5, videos: 10 };
+                let expiry = Date.now() + (plan.days || 90) * 86400000;
+                db.ref(`users/${uid}`).update({
+                    plan_status: 'active',
+                    plan_approved_at: Date.now(),
+                    plan_expiry: expiry,
+                    total_plans_bought: (u.total_plans_bought||0)+1,
+                    plan_rejection_reason: null,
+                    reject_note: null,
+                    // Ensure user is not blocked on approval
+                    blocked: false,
+                    block_reason: ''
+                }).then(() => showToast("Plan approved & activated"));
+            });
+        }
+    };
+    
+    // MODIFIED: Reject plan - does NOT block user, allows them to buy a new plan again
+    window.rejectPlanFull = (uid) => {
+        let reasonTextarea = document.getElementById(`rejectReason-${uid}`);
+        if (!reasonTextarea) {
+            showToast("Error: could not find reason field", true);
+            return;
+        }
+        let reason = reasonTextarea.value.trim();
+        if (!reason) {
+            showToast("Please write a rejection reason before rejecting", true);
+            return;
+        }
+        if(confirm(`Reject plan request? Reason: ${reason}\n\nUser will NOT be blocked. They can purchase a new plan.`)) {
+            db.ref(`users/${uid}`).update({
+                plan_status: 'rejected',
+                plan_rejection_reason: reason,
+                rejected_at: Date.now(),
+                plan_approved_at: null,
+                plan_expiry: null,
+                //   IMPORTANT: Do NOT block the user - they can rebuy plan
+                blocked: false,   // Ensure user remains unblocked
+                block_reason: ''
+            }).then(() => {
+                showToast(`Plan rejected. User can purchase a new plan.`);
+                db.ref(`users/${uid}`).update({ 
+                    custom_message: `Your plan request was rejected. Reason: ${reason}. You can purchase a new plan from the app.` 
+                });
+            }).catch(e => showToast("Error: "+e, true));
+        }
+    };
+
+    // Pending renewals
+    function loadPendingRenewals() {
+        db.ref('users').orderByChild('renew_plan_status').equalTo('pending').on('value', snap => {
+            let html = '';
+            snap.forEach(c => {
+                let u = c.val();
+                html += `<div class="request-item">
+                            <div><strong>${escapeHtml(u.name)}</strong> | Renew Plan: ${u.renew_plan_id || '?'}</div>
+                            <div>Trx: ${u.renew_payment_trx || 'N/A'}</div>
+                            <button class="success small mt-2" onclick="approveRenewal('${c.key}')">Approve Renewal</button>
+                        </div>`;
+            });
+            document.getElementById('pendingRenewalsList').innerHTML = html || '<div>No renewals</div>';
+        });
+    }
+    window.approveRenewal = (uid) => { db.ref(`users/${uid}`).update({ renew_plan_status: 'active' }).then(()=>showToast("Renewal approved")); };
+
+    // Complaints
+    function loadComplaints() {
+        db.ref('complaints').orderByChild('status').equalTo('Pending').on('value', snap => {
+            let html = '', count=0;
+            snap.forEach(c => { count++;
+                let comp = c.val();
+                html += `<div class="request-item">
+                            <div><strong>${escapeHtml(comp.name)}</strong> (${comp.type})</div>
+                            <div class="detail-value" style="background:#0f172a; padding:8px; border-radius:12px; margin:8px 0">${escapeHtml(comp.message)}</div>
+                            <textarea id="reply-${c.key}" class="input" placeholder="Admin reply..." rows="2"></textarea>
+                            <button class="small mt-2" onclick="resolveComp('${c.key}')">Reply & Resolve</button>
+                        </div>`;
+            });
+            document.getElementById('complaintsList').innerHTML = html || '<div>No complaints</div>';
+            document.getElementById('statComplaints').innerText = count;
+        });
+    }
+    window.resolveComp = (id) => {
+        let reply = document.getElementById(`reply-${id}`).value.trim();
+        if(!reply) return showToast("Write reply", true);
+        db.ref(`complaints/${id}`).update({ status: 'Resolved', admin_reply: reply }).then(()=>showToast("Resolved"));
+    };
+
+    // Users with display rejection reason
+    function loadUsers() {
+        db.ref('users').on('value', snap => {
+            let users = [];
+            snap.forEach(c => { users.push({ id: c.key, ...c.val() }); });
+            allUsers = users;
+            document.getElementById('statUsers').innerText = users.length;
+            renderUsers();
+        });
+    }
+    function renderUsers() {
+        let search = document.getElementById('searchUser')?.value.toLowerCase() || '';
+        let filtered = allUsers.filter(u => 
+            (u.name && String(u.name).toLowerCase().includes(search)) ||
+            (u.email && String(u.email).toLowerCase().includes(search)) ||
+            (u.phone && String(u.phone).includes(search))
+        );
+        let html = '';
+        filtered.forEach(u => {
+            const isCEO = (u.role === 'admin');
+            let expiry = "No Active Plan";
+            if (u.plan_expiry && u.plan_expiry > Date.now()) expiry = new Date(u.plan_expiry).toLocaleString();
+            let planName = (u.plan_id && u.plan_id !== -1) ? u.plan_id : "None";
+            let rejectionHtml = '';
+            if (u.plan_status === 'rejected' && u.plan_rejection_reason) {
+                rejectionHtml = `<div class="reject-reason-box mt-2">
+                                    <span class="detail-label">Rejection Reason:</span> ${escapeHtml(u.plan_rejection_reason)}
+                                </div>`;
+            }
+            html += `<div class="user-card">
+                        <div class="flex-between">
+                            <div><strong>${escapeHtml(u.name)}</strong> ${isCEO ? '<span class="badge">CEO</span>' : ''}<br><span style="font-size:12px">${escapeHtml(u.email)}</span></div>
+                            <div class="text-green">RS ${u.balance || 0}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div><span class="detail-label">Password</span><div>${escapeHtml(u.password)}</div></div>
+                            <div><span class="detail-label">Invite Code</span><div>${escapeHtml(u.invite_code)}</div></div>
+                            <div><span class="detail-label">Phone</span><div>${u.phone || 'Not Bound'}</div></div>
+                        </div>
+                        <div class="detail-row">
+                            <div><span class="detail-label">Plan Status</span><div style="color:${u.plan_status==='active'?'#10b981':(u.plan_status==='rejected'?'#ef4444':'#fbbf24')}">${u.plan_status || 'inactive'}</div></div>
+                            <div><span class="detail-label">Expiry</span><div>${expiry}</div></div>
+                            <div><span class="detail-label">Total Plans</span><div>${u.total_plans_bought || 0}</div></div>
+                        </div>
+                        ${rejectionHtml}
+                        <div class="detail-row">
+                            <div><span class="detail-label">Invites</span><div>${u.invites || 0} (Active: ${u.active_invites || 0})</div></div>
+                            <div><span class="detail-label">Videos</span><div>${u.daily_videos_watched || 0}</div></div>
+                            <div><span class="detail-label">Status</span><div style="color:${u.blocked?'#ef4444':'#10b981'}">${u.blocked?'BLOCKED':'ACTIVE'}</div></div>
+                        </div>
+                        <div class="separator"></div>
+                        <div class="flex-between">
+                            <input id="msg-${u.id}" class="input" placeholder="Direct message" value="${escapeHtml(u.custom_message)}" style="flex:1; margin-right:8px">
+                            <button class="small" onclick="sendMsg('${u.id}')">Send</button>
+                        </div>`;
+            if (!isCEO) {
+                html += `<div class="flex-between mt-2">
+                            <input id="blockReason-${u.id}" class="input" placeholder="Block reason" style="width:55%" value="${escapeHtml(u.block_reason)}">
+                            ${!u.blocked ? `<button class="danger small" onclick="blockUser('${u.id}')">Block</button>` : `<button class="success small" onclick="unblockUser('${u.id}')">Unblock</button>`}
+                        </div>
+                        <div style="text-align: right; margin-top: 8px;">
+                            <button class="danger small" style="background:#dc2626;" onclick="deleteUserPermanently('${u.id}', '${escapeHtml(u.email)}', '${escapeHtml(u.phone)}')">Delete Permanently</button>
+                        </div>`;
+            } else {
+                html += `<div class="mt-2" style="color:#94a3b8; font-size:12px;">CEO account cannot be blocked</div>`;
+            }
+            html += `</div>`;
+        });
+        document.getElementById('usersList').innerHTML = html || '<div>No users</div>';
+    }
+    window.sendMsg = (uid) => { let msg = document.getElementById(`msg-${uid}`).value; db.ref(`users/${uid}`).update({ custom_message: msg }).then(()=>showToast("Message sent")); };
+    window.blockUser = (uid) => {
+        let user = allUsers.find(u => u.id === uid);
+        if (user && user.role === 'admin') { showToast("CEO cannot be blocked", true); return; }
+        let reason = document.getElementById(`blockReason-${uid}`).value;
+        if(!reason) return showToast("Reason required", true);
+        db.ref(`users/${uid}`).update({ blocked: true, block_reason: reason }).then(()=>showToast("Blocked"));
+    };
+    window.unblockUser = (uid) => {
+        let user = allUsers.find(u => u.id === uid);
+        if (user && user.role === 'admin') { showToast("CEO unblock not needed", true); return; }
+        db.ref(`users/${uid}`).update({ blocked: false, block_reason: '' }).then(()=>showToast("Unblocked"));
+    };
+
+    // Permanently Delete Account and Ban email/phone
+    window.deleteUserPermanently = (uid, email, phone) => {
+        if (confirm(`Kya aap waqai is account ko hamesha ke liye delete karna chahte hain?\n\nEmail: ${email}\nPhone: ${phone}\n\nIs se user ka mukammal data delete ho jayega aur woh dubara register ya login nahi kar sakega.`)) {
+            // 1. Delete user from 'users' node
+            db.ref(`users/${uid}`).remove().then(() => {
+                // 2. Add to banned list
+                let banData = {
+                    email: email ? email.toLowerCase() : '',
+                    phone: phone || '',
+                    banned_at: Date.now()
+                };
+                db.ref('banned_users').push(banData).then(() => {
+                    showToast("Account deleted and banned permanently");
+                });
+            }).catch(e => showToast("Error deleting: " + e, true));
+        }
+    };
+
+    document.getElementById('searchUser')?.addEventListener('input', () => renderUsers());
+</script>
+</body>
+</html>
